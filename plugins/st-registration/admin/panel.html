@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base href="/">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registration Admin - SillyTavern</title>
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" type="text/css" href="/style.css">
+    <link href="/webfonts/NotoSans/stylesheet.css" rel="stylesheet">
+    <link href="/css/fontawesome.min.css" rel="stylesheet">
+    <link href="/css/solid.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans', sans-serif;
+            background: #1a1a1b;
+            color: #e0e0e0;
+            padding: 20px;
+            margin: 0;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { color: #fff; margin-bottom: 8px; }
+        .subtitle { color: #888; margin-bottom: 24px; }
+        .card {
+            background: #2a2a2b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            margin: 0 0 16px 0;
+            font-size: 18px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card h2 i { color: #6c5ce7; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        .stat-item {
+            background: #363637;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #6c5ce7;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+        .progress-bar {
+            height: 8px;
+            background: #444;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6c5ce7, #a55eea);
+            transition: width 0.3s;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #3a3a3b;
+        }
+        th { color: #888; font-size: 12px; text-transform: uppercase; }
+        tr:hover { background: #333; }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #6c5ce7, #a55eea);
+            color: white;
+        }
+        .btn-primary:hover { transform: translateY(-1px); }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-sm { padding: 4px 12px; font-size: 12px; }
+        .btn-icon {
+            background: transparent;
+            border: 1px solid #444;
+            color: #888;
+        }
+        .btn-icon:hover { border-color: #6c5ce7; color: #6c5ce7; }
+        .form-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .form-group { flex: 1; min-width: 150px; }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #444;
+            border-radius: 6px;
+            background: #1a1a1b;
+            color: #fff;
+            font-size: 14px;
+        }
+        .code-badge {
+            font-family: monospace;
+            background: #363637;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .status-active { color: #51cf66; }
+        .status-expired { color: #ff6b6b; }
+        .status-exhausted { color: #ffa94d; }
+        .back-link {
+            color: #6c5ce7;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+        .back-link:hover { text-decoration: underline; }
+        .refresh-btn { float: right; }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #444;
+            border-radius: 26px;
+            transition: 0.3s;
+        }
+        .toggle-slider:before {
+            content: "";
+            position: absolute;
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+        input:checked + .toggle-slider {
+            background: #6c5ce7;
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #3a3a3b;
+        }
+        .setting-row:last-child { border-bottom: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to SillyTavern</a>
+        <h1><i class="fa-solid fa-users-gear"></i> Registration Admin</h1>
+        <p class="subtitle">Manage invite codes and monitor system load</p>
+        
+        <!-- System Monitor -->
+        <div class="card">
+            <h2><i class="fa-solid fa-gauge-high"></i> System Monitor 
+                <button class="btn btn-icon btn-sm refresh-btn" onclick="refreshStats()">
+                    <i class="fa-solid fa-sync"></i>
+                </button>
+            </h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="cpuUsage">--%</div>
+                    <div class="stat-label">CPU Usage</div>
+                    <div class="progress-bar"><div class="progress-fill" id="cpuBar" style="width: 0%"></div></div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="memUsage">-- MB</div>
+                    <div class="stat-label">Memory (RSS)</div>
+                    <div class="progress-bar"><div class="progress-fill" id="memBar" style="width: 0%"></div></div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="uptime">--</div>
+                    <div class="stat-label">Uptime</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="nodeVersion">--</div>
+                    <div class="stat-label">Node.js</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Settings -->
+        <div class="card">
+            <h2><i class="fa-solid fa-cog"></i> Settings</h2>
+            <div class="setting-row">
+                <div>
+                    <strong>Enable Registration</strong>
+                    <div style="font-size:12px;color:#888;">Allow new users to register</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="enableRegistration" onchange="updateSettings()">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="setting-row">
+                <div>
+                    <strong>Require Invite Code</strong>
+                    <div style="font-size:12px;color:#888;">Users need a valid invite code to register</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="requireInviteCode" onchange="updateSettings()">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+        
+        <!-- Create Invite Code -->
+        <div class="card">
+            <h2><i class="fa-solid fa-plus-circle"></i> Create Invite Code</h2>
+            <form id="createCodeForm" onsubmit="createCode(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Expires In</label>
+                        <select id="expiresIn">
+                            <option value="-1">Never</option>
+                            <option value="3600">1 Hour</option>
+                            <option value="86400">1 Day</option>
+                            <option value="604800">1 Week</option>
+                            <option value="2592000">30 Days</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Max Uses</label>
+                        <select id="maxUses">
+                            <option value="-1">Unlimited</option>
+                            <option value="1">1 use</option>
+                            <option value="5">5 uses</option>
+                            <option value="10">10 uses</option>
+                            <option value="50">50 uses</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Note (optional)</label>
+                        <input type="text" id="codeNote" placeholder="e.g., For friends">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Code
+                </button>
+            </form>
+        </div>
+        
+        <!-- Invite Codes List -->
+        <div class="card">
+            <h2><i class="fa-solid fa-key"></i> Invite Codes</h2>
+            <div id="codesTableContainer">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Status</th>
+                            <th>Uses</th>
+                            <th>Expires</th>
+                            <th>Note</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="codesTableBody">
+                        <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = '/api/plugins/st-registration';
+        let csrfToken = '';
+        
+        async function getCsrfToken() {
+            const response = await fetch('/csrf-token');
+            const data = await response.json();
+            csrfToken = data.token;
+            return csrfToken;
+        }
+        
+        async function refreshStats() {
+            try {
+                const response = await fetch(`${API_BASE}/monitoring`);
+                if (!response.ok) throw new Error('Failed to fetch');
+                const data = await response.json();
+                
+                document.getElementById('cpuUsage').textContent = data.cpu.toFixed(1) + '%';
+                document.getElementById('cpuBar').style.width = Math.min(data.cpu, 100) + '%';
+                
+                document.getElementById('memUsage').textContent = data.memory.rss + ' MB';
+                document.getElementById('memBar').style.width = Math.min(data.memory.systemUsedPercent, 100) + '%';
+                
+                document.getElementById('uptime').textContent = formatUptime(data.system.uptime);
+                document.getElementById('nodeVersion').textContent = data.system.nodeVersion;
+            } catch (error) {
+                console.error('Failed to refresh stats:', error);
+            }
+        }
+        
+        function formatUptime(seconds) {
+            const days = Math.floor(seconds / 86400);
+            const hours = Math.floor((seconds % 86400) / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            if (days > 0) return days + 'd ' + hours + 'h';
+            if (hours > 0) return hours + 'h ' + minutes + 'm';
+            return minutes + 'm';
+        }
+        
+        async function loadSettings() {
+            try {
+                const response = await fetch(`${API_BASE}/settings`);
+                if (!response.ok) throw new Error('Failed to fetch');
+                const data = await response.json();
+                
+                document.getElementById('enableRegistration').checked = data.enabled;
+                document.getElementById('requireInviteCode').checked = data.requireInviteCode;
+            } catch (error) {
+                console.error('Failed to load settings:', error);
+            }
+        }
+        
+        async function updateSettings() {
+            try {
+                await fetch(`${API_BASE}/settings`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    body: JSON.stringify({
+                        enabled: document.getElementById('enableRegistration').checked,
+                        requireInviteCode: document.getElementById('requireInviteCode').checked
+                    })
+                });
+            } catch (error) {
+                console.error('Failed to update settings:', error);
+            }
+        }
+        
+        async function loadCodes() {
+            try {
+                const response = await fetch(`${API_BASE}/codes`);
+                if (!response.ok) throw new Error('Failed to fetch');
+                const codes = await response.json();
+                
+                const tbody = document.getElementById('codesTableBody');
+                
+                if (codes.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No invite codes yet. Create one above!</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = codes.map(code => {
+                    const now = Date.now();
+                    let status = 'Active';
+                    let statusClass = 'status-active';
+                    
+                    if (code.expiresAt > 0 && now > code.expiresAt) {
+                        status = 'Expired';
+                        statusClass = 'status-expired';
+                    } else if (code.maxUses > 0 && code.usedCount >= code.maxUses) {
+                        status = 'Exhausted';
+                        statusClass = 'status-exhausted';
+                    }
+                    
+                    const expiresText = code.expiresAt < 0 ? 'Never' : 
+                        new Date(code.expiresAt).toLocaleDateString();
+                    
+                    const usesText = code.maxUses < 0 ? 
+                        code.usedCount + ' / ∞' : 
+                        code.usedCount + ' / ' + code.maxUses;
+                    
+                    return `
+                        <tr>
+                            <td><span class="code-badge">${code.code}</span></td>
+                            <td><span class="${statusClass}">${status}</span></td>
+                            <td>${usesText}</td>
+                            <td>${expiresText}</td>
+                            <td>${code.note || '-'}</td>
+                            <td>
+                                <button class="btn btn-icon btn-sm" onclick="copyCode('${code.code}')" title="Copy">
+                                    <i class="fa-solid fa-copy"></i>
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteCode('${code.code}')" title="Delete">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Failed to load codes:', error);
+                document.getElementById('codesTableBody').innerHTML = 
+                    '<tr><td colspan="6" class="empty-state">Failed to load invite codes</td></tr>';
+            }
+        }
+        
+        async function createCode(e) {
+            e.preventDefault();
+            try {
+                const response = await fetch(`${API_BASE}/codes`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    body: JSON.stringify({
+                        expiresIn: parseInt(document.getElementById('expiresIn').value),
+                        maxUses: parseInt(document.getElementById('maxUses').value),
+                        note: document.getElementById('codeNote').value
+                    })
+                });
+                
+                if (response.ok) {
+                    const newCode = await response.json();
+                    copyCode(newCode.code);
+                    alert('New invite code created and copied: ' + newCode.code);
+                    document.getElementById('codeNote').value = '';
+                    loadCodes();
+                }
+            } catch (error) {
+                console.error('Failed to create code:', error);
+                alert('Failed to create invite code');
+            }
+        }
+        
+        function copyCode(code) {
+            navigator.clipboard.writeText(code);
+        }
+        
+        async function deleteCode(code) {
+            if (!confirm('Delete invite code ' + code + '?')) return;
+            
+            try {
+                await fetch(`${API_BASE}/codes/${code}`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRF-Token': csrfToken }
+                });
+                loadCodes();
+            } catch (error) {
+                console.error('Failed to delete code:', error);
+            }
+        }
+        
+        // Initialize
+        getCsrfToken().then(() => {
+            loadSettings();
+            loadCodes();
+            refreshStats();
+            
+            // Auto-refresh stats every 30 seconds
+            setInterval(refreshStats, 30000);
+        });
+    </script>
+</body>
+</html>

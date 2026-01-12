@@ -1,0 +1,9 @@
+{
+    "name": "st-registration",
+    "version": "1.0.0",
+    "description": "User registration with invite codes and load monitoring for SillyTavern",
+    "main": "index.js",
+    "type": "module",
+    "author": "SillyTavern User",
+    "license": "AGPL-3.0"
+}

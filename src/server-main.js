@@ -20,7 +20,7 @@ import './fetch-patch.js';
 import { serverDirectory } from './server-directory.js';
 
 import { serverEvents, EVENT_NAMES } from './server-events.js';
-import { loadPlugins } from './plugin-loader.js';
+import { loadPlugins, publicPluginsRouter } from './plugin-loader.js';
 import {
     initUserStorage,
     getCookieSecret,
@@ -220,6 +220,10 @@ app.use(express.static(path.join(serverDirectory, 'public'), {}));
 
 // Public API
 app.use('/api/users', usersPublicRouter);
+
+// Public plugin API (no auth required) - plugins can register routes here
+// Routes will be available at /api/plugins-public/[plugin-id]/*
+app.use('/api/plugins-public', publicPluginsRouter);
 
 // Everything below this line requires authentication
 app.use(requireLoginMiddleware);

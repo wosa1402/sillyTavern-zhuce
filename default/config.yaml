@@ -79,7 +79,7 @@ requestProxy:
     - localhost
     - 127.0.0.1
 # Enable multi-user mode
-enableUserAccounts: false
+enableUserAccounts: true
 # Enable discreet login mode: hides user list on the login screen
 enableDiscreetLogin: false
 # If `basicAuthMode` and this are enabled then
@@ -298,6 +298,6 @@ gemini:
     # Leave empty to use the API-default value.
     personGeneration: 'allow_adult'
 # -- SERVER PLUGIN CONFIGURATION --
-enableServerPlugins: false
+enableServerPlugins: true
 # Attempt to automatically update server plugins on startup
 enableServerPluginsAutoUpdate: true

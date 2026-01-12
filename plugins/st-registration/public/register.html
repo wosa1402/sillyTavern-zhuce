@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base href="/">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Register - SillyTavern</title>
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" type="text/css" href="/style.css">
+    <link rel="stylesheet" type="text/css" href="/css/st-tailwind.css">
+    <link rel="stylesheet" type="text/css" href="/css/login.css">
+    <link href="/webfonts/NotoSans/stylesheet.css" rel="stylesheet">
+    <link href="/css/fontawesome.min.css" rel="stylesheet">
+    <link href="/css/solid.min.css" rel="stylesheet">
+    <style>
+        .register-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 300px;
+        }
+        .register-form input {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            background: #2a2a2b;
+            color: #fff;
+            font-size: 14px;
+        }
+        .register-form input:focus {
+            outline: none;
+            border-color: #6c5ce7;
+        }
+        .register-form label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: -8px;
+        }
+        .register-button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a55eea 100%);
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .register-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.4);
+        }
+        .register-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .error-message {
+            color: #ff6b6b;
+            font-size: 13px;
+            text-align: center;
+            min-height: 20px;
+        }
+        .success-message {
+            color: #51cf66;
+            font-size: 13px;
+            text-align: center;
+        }
+        .login-link {
+            margin-top: 16px;
+            color: #6c5ce7;
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .login-link:hover {
+            text-decoration: underline;
+        }
+        .optional-badge {
+            font-size: 10px;
+            color: #666;
+            margin-left: 4px;
+        }
+        .disabled-notice {
+            padding: 20px;
+            background: #3a3a3b;
+            border-radius: 8px;
+            text-align: center;
+            color: #999;
+        }
+    </style>
+</head>
+<body class="login">
+    <div id="shadow_popup">
+        <div id="dialogue_popup">
+            <div id="dialogue_popup_holder">
+                <div id="dialogue_popup_text">
+                    <div id="registerBlock" class="flex-container flexFlowColumn alignItemsCenter">
+                        <h2 id="logoBlock" class="flex-container">
+                            <img src="/img/logo.png" alt="SillyTavern" class="logo">
+                            <span>Create Account</span>
+                        </h2>
+                        
+                        <div id="registrationDisabled" class="disabled-notice" style="display: none;">
+                            <i class="fa-solid fa-lock"></i>
+                            <p>Registration is currently disabled.</p>
+                            <a href="/login" class="login-link">Back to Login</a>
+                        </div>
+                        
+                        <form id="registerForm" class="register-form">
+                            <div id="inviteCodeSection">
+                                <label for="inviteCode">Invite Code</label>
+                                <input type="text" id="inviteCode" name="inviteCode" 
+                                       placeholder="Enter your invite code" 
+                                       autocomplete="off"
+                                       style="text-transform: uppercase;">
+                            </div>
+                            
+                            <label for="handle">Username (handle)</label>
+                            <input type="text" id="handle" name="handle" 
+                                   placeholder="your-username" 
+                                   pattern="[a-z0-9_-]+"
+                                   autocomplete="username" required>
+                            
+                            <label for="displayName">Display Name</label>
+                            <input type="text" id="displayName" name="displayName" 
+                                   placeholder="Your Display Name" 
+                                   autocomplete="name" required>
+                            
+                            <label for="password">Password <span class="optional-badge">(optional)</span></label>
+                            <input type="password" id="password" name="password" 
+                                   placeholder="Leave blank for no password"
+                                   autocomplete="new-password">
+                            
+                            <div id="errorMessage" class="error-message"></div>
+                            <div id="successMessage" class="success-message" style="display: none;"></div>
+                            
+                            <button type="submit" id="registerButton" class="register-button">
+                                Create Account
+                            </button>
+                        </form>
+                        
+                        <a href="/login" class="login-link">Already have an account? Login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module">
+        const API_BASE = '/api/plugins-public/st-registration';
+        
+        // Check if registration is enabled
+        async function checkEnabled() {
+            try {
+                const response = await fetch(`${API_BASE}/enabled`);
+                const data = await response.json();
+                
+                if (!data.enabled) {
+                    document.getElementById('registerForm').style.display = 'none';
+                    document.getElementById('registrationDisabled').style.display = 'block';
+                    return;
+                }
+                
+                if (!data.requireInviteCode) {
+                    document.getElementById('inviteCodeSection').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Failed to check registration status:', error);
+            }
+        }
+        
+        // Get CSRF token
+        async function getCsrfToken() {
+            const response = await fetch('/csrf-token');
+            const data = await response.json();
+            return data.token;
+        }
+        
+        // Handle form submission
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const errorEl = document.getElementById('errorMessage');
+            const successEl = document.getElementById('successMessage');
+            const button = document.getElementById('registerButton');
+            
+            errorEl.textContent = '';
+            successEl.style.display = 'none';
+            button.disabled = true;
+            button.textContent = 'Creating account...';
+            
+            try {
+                const csrfToken = await getCsrfToken();
+                
+                const response = await fetch(`${API_BASE}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    body: JSON.stringify({
+                        inviteCode: document.getElementById('inviteCode').value,
+                        handle: document.getElementById('handle').value,
+                        name: document.getElementById('displayName').value,
+                        password: document.getElementById('password').value
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    successEl.textContent = data.message || 'Registration successful!';
+                    successEl.style.display = 'block';
+                    document.getElementById('registerForm').querySelector('button').style.display = 'none';
+                    
+                    // Redirect to login after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 2000);
+                } else {
+                    errorEl.textContent = data.error || 'Registration failed';
+                    button.disabled = false;
+                    button.textContent = 'Create Account';
+                }
+            } catch (error) {
+                errorEl.textContent = 'Network error. Please try again.';
+                button.disabled = false;
+                button.textContent = 'Create Account';
+            }
+        });
+        
+        // Auto-format handle input
+        document.getElementById('handle').addEventListener('input', (e) => {
+            e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        });
+        
+        // Initialize
+        checkEnabled();
+    </script>
+</body>
+</html>

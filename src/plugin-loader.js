@@ -17,6 +17,13 @@ const enableServerPluginsAutoUpdate = !!getConfigValue('enableServerPluginsAutoU
 const loadedPlugins = new Map();
 
 /**
+ * Shared router for public plugin routes (no auth required).
+ * This router should be registered BEFORE requireLoginMiddleware in server-main.js.
+ * Plugins will dynamically add their public routes to this router.
+ */
+export const publicPluginsRouter = express.Router();
+
+/**
  * Determine if a file is a CommonJS module.
  * @param {string} file Path to file
  * @returns {boolean} True if file is a CommonJS module
@@ -168,6 +175,7 @@ function isValidPluginID(id) {
     return /^[a-z0-9_-]+$/.test(id);
 }
 
+
 /**
  * Initializes a plugin module.
  * @param {import('express').Express} app Express app
@@ -210,16 +218,26 @@ async function initPlugin(app, plugin, exitHooks) {
         return false;
     }
 
+
     // Allow the plugin to register API routes under /api/plugins/[plugin ID] via a router
     const router = express.Router();
+    // Allow the plugin to register PUBLIC API routes (no auth required) under /api/plugins-public/[plugin ID]
+    // This router is added to the shared publicPluginsRouter which is registered BEFORE auth middleware
+    const publicRouter = express.Router();
 
-    await init(router);
+    await init(router, publicRouter);
 
     loadedPlugins.set(id, plugin);
 
     // Add API routes to the app if the plugin registered any
     if (router.stack.length > 0) {
         app.use(`/api/plugins/${id}`, router);
+    }
+
+    // Add public API routes to the shared publicPluginsRouter
+    // This router was registered BEFORE requireLoginMiddleware in server-main.js
+    if (publicRouter.stack.length > 0) {
+        publicPluginsRouter.use(`/${id}`, publicRouter);
     }
 
     const exit = plugin.exit || plugin.default?.exit;
